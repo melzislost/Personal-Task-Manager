@@ -1,0 +1,12 @@
+[
+  { "id": 1, "title": "Set up the React project", "description": "Create the Vite project and connect it to GitHub.", "status": "done", "priority": "high", "dueDate": "2026-12-12", "category": "Study" },
+  { "id": 2, "title": "Build the task list page", "description": "Show all tasks fetched from the JSON file.", "status": "in-progress", "priority": "high", "dueDate": "2026-12-18", "category": "Study" },
+  { "id": 3, "title": "Add the login page", "description": "Create a simulated login with a fake token.", "status": "todo", "priority": "high", "dueDate": "2026-12-22", "category": "Study" },
+  { "id": 4, "title": "Plan lesson materials", "description": "Prepare activity sheets for the pre-school class.", "status": "todo", "priority": "medium", "dueDate": "2026-12-15", "category": "Work" },
+  { "id": 5, "title": "Buy groceries", "description": "Rice, vegetables, fruit and milk.", "status": "todo", "priority": "low", "dueDate": "2026-12-10", "category": "Personal" },
+  { "id": 6, "title": "Revise for A-Level paper", "description": "Go through past paper questions.", "status": "in-progress", "priority": "high", "dueDate": "2026-12-20", "category": "Study" },
+  { "id": 7, "title": "Call the dentist", "description": "Book a check-up appointment.", "status": "todo", "priority": "low", "dueDate": "2026-12-28", "category": "Personal" },
+  { "id": 8, "title": "Write the README", "description": "Add setup steps, features and reflection.", "status": "todo", "priority": "medium", "dueDate": "2027-01-04", "category": "Study" },
+  { "id": 9, "title": "Clean the room", "description": "Tidy the desk and organise notes.", "status": "done", "priority": "low", "dueDate": "2026-12-09", "category": "Personal" },
+  { "id": 10, "title": "Deploy to GitHub Pages", "description": "Publish the app and test every route.", "status": "todo", "priority": "high", "dueDate": "2027-01-03", "category": "Study" }
+]
