@@ -1,4 +1,6 @@
+
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import type { Task } from "../types/task";
 import { getTasks } from "../services/taskService";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -21,7 +23,11 @@ export default function TasksPage() {
       })
       .catch((err) => {
         if (!ignore) {
-          setError(err instanceof Error ? err.message : "Something went wrong.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Something went wrong."
+          );
         }
       })
       .finally(() => {
@@ -39,16 +45,25 @@ export default function TasksPage() {
     setAttempt((current) => current + 1);
   }
 
-  if (loading) return <LoadingSpinner message="Loading tasks..." />;
-  if (error) return <ErrorMessage message={error} onRetry={handleRetry} />;
-  if (tasks.length === 0) return <EmptyState message="No tasks found." />;
-
   return (
     <section>
       <h1>My Tasks</h1>
-      {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} />
-      ))}
+
+      <Link to="/tasks/new">
+        + Create New Task
+      </Link>
+
+      {loading ? (
+        <LoadingSpinner message="Loading tasks..." />
+      ) : error ? (
+        <ErrorMessage message={error} onRetry={handleRetry} />
+      ) : tasks.length === 0 ? (
+        <EmptyState message="No tasks found." />
+      ) : (
+        tasks.map((task) => (
+          <TaskCard key={task.id} task={task} />
+        ))
+      )}
     </section>
   );
 }
