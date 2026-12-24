@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
+import { authenticateUser } from "../services/authService";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -11,8 +11,11 @@ export default function LoginPage() {
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
+    setError("");
 
     if (!email.trim() || !password.trim()) {
       setError("Please enter both your email and password.");
@@ -24,8 +27,18 @@ export default function LoginPage() {
       return;
     }
 
-    login();
-    navigate("/tasks");
+    try {
+      const token = await authenticateUser(email, password);
+
+      login(token);
+      navigate("/tasks");
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Login failed. Please try again."
+      );
+    }
   };
 
   return (
@@ -33,6 +46,12 @@ export default function LoginPage() {
       <form className="login-form" onSubmit={handleSubmit}>
         <h1>Welcome to Taskly</h1>
         <p>Log in to manage your tasks.</p>
+
+        <p>
+          Demo account: demo@taskly.com
+          <br />
+          Password: Taskly123!
+        </p>
 
         <label htmlFor="email">Email address</label>
         <input

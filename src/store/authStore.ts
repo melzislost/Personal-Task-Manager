@@ -2,20 +2,31 @@ import { create } from "zustand";
 
 interface AuthState {
   isAuthenticated: boolean;
-  login: () => void;
+  token: string | null;
+  login: (token: string) => void;
   logout: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  isAuthenticated: localStorage.getItem("isAuthenticated") === "true",
+  token: sessionStorage.getItem("token"),
 
-  login: () => {
-    localStorage.setItem("isAuthenticated", "true");
-    set({ isAuthenticated: true });
+  isAuthenticated: Boolean(sessionStorage.getItem("token")),
+
+  login: (token) => {
+    sessionStorage.setItem("token", token);
+
+    set({
+      token: token,
+      isAuthenticated: true,
+    });
   },
 
   logout: () => {
-    localStorage.removeItem("isAuthenticated");
-    set({ isAuthenticated: false });
+    sessionStorage.removeItem("token");
+
+    set({
+      token: null,
+      isAuthenticated: false,
+    });
   },
 }));
