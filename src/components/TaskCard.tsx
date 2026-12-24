@@ -1,12 +1,12 @@
-
 import { Link } from "react-router-dom";
 import type { Task } from "../types/task";
 
 interface TaskCardProps {
   task: Task;
+  onDelete: (task: Task) => void;
 }
 
-export default function TaskCard({ task }: TaskCardProps) {
+export default function TaskCard({ task, onDelete }: TaskCardProps) {
   return (
     <article>
       <h2>
@@ -24,6 +24,13 @@ export default function TaskCard({ task }: TaskCardProps) {
       <Link to={`/tasks/${task.id}/edit`}>
         Edit Task
       </Link>
+
+      <button
+        type="button"
+        onClick={() => onDelete(task)}
+      >
+        Delete Task
+      </button>
     </article>
   );
 }

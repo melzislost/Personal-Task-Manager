@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Task, TaskPriority, TaskStatus } from "../types/task";
+import FormField from "./FormField";
 
 type TaskFormValues = Omit<Task, "id">;
 
@@ -48,7 +49,6 @@ export default function TaskForm({
 
   const [error, setError] = useState("");
 
-  // Validate each field
   const errors = {
     title: title.trim().length < 3
       ? "Title must contain at least 3 characters."
@@ -73,9 +73,7 @@ export default function TaskForm({
     (message) => message === ""
   );
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
@@ -111,13 +109,12 @@ export default function TaskForm({
       <h1>{pageTitle}</h1>
       <p>{pageDescription}</p>
 
-      <form
-        className="task-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
-        <div className="form-group">
-          <label htmlFor="title">Task Title</label>
+      <form className="task-form" onSubmit={handleSubmit} noValidate>
+        <FormField
+          label="Task Title"
+          htmlFor="title"
+          error={touched.title ? errors.title : ""}
+        >
           <input
             id="title"
             type="text"
@@ -132,24 +129,20 @@ export default function TaskForm({
               }))
             }
             aria-invalid={touched.title && Boolean(errors.title)}
-            aria-describedby="title-error"
+            aria-describedby={touched.title && errors.title ? "title-error" : undefined}
           />
-          {touched.title && errors.title && (
-            <p id="title-error" role="alert">
-              {errors.title}
-            </p>
-          )}
-        </div>
+        </FormField>
 
-        <div className="form-group">
-          <label htmlFor="description">Description</label>
+        <FormField
+          label="Description"
+          htmlFor="description"
+          error={touched.description ? errors.description : ""}
+        >
           <textarea
             id="description"
             value={description}
             placeholder="Describe your task"
-            onChange={(event) =>
-              setDescription(event.target.value)
-            }
+            onChange={(event) => setDescription(event.target.value)}
             onBlur={() =>
               setTouched((previous) => ({
                 ...previous,
@@ -159,17 +152,19 @@ export default function TaskForm({
             aria-invalid={
               touched.description && Boolean(errors.description)
             }
-            aria-describedby="description-error"
+            aria-describedby={
+              touched.description && errors.description
+                ? "description-error"
+                : undefined
+            }
           />
-          {touched.description && errors.description && (
-            <p id="description-error" role="alert">
-              {errors.description}
-            </p>
-          )}
-        </div>
+        </FormField>
 
-        <div className="form-group">
-          <label htmlFor="category">Category</label>
+        <FormField
+          label="Category"
+          htmlFor="category"
+          error={touched.category ? errors.category : ""}
+        >
           <input
             id="category"
             type="text"
@@ -185,17 +180,15 @@ export default function TaskForm({
             aria-invalid={
               touched.category && Boolean(errors.category)
             }
-            aria-describedby="category-error"
+            aria-describedby={
+              touched.category && errors.category
+                ? "category-error"
+                : undefined
+            }
           />
-          {touched.category && errors.category && (
-            <p id="category-error" role="alert">
-              {errors.category}
-            </p>
-          )}
-        </div>
+        </FormField>
 
-        <div className="form-group">
-          <label htmlFor="priority">Priority</label>
+        <FormField label="Priority" htmlFor="priority">
           <select
             id="priority"
             value={priority}
@@ -207,10 +200,9 @@ export default function TaskForm({
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
-        </div>
+        </FormField>
 
-        <div className="form-group">
-          <label htmlFor="status">Status</label>
+        <FormField label="Status" htmlFor="status">
           <select
             id="status"
             value={status}
@@ -222,10 +214,13 @@ export default function TaskForm({
             <option value="in-progress">In Progress</option>
             <option value="done">Done</option>
           </select>
-        </div>
+        </FormField>
 
-        <div className="form-group">
-          <label htmlFor="dueDate">Due Date</label>
+        <FormField
+          label="Due Date"
+          htmlFor="dueDate"
+          error={touched.dueDate ? errors.dueDate : ""}
+        >
           <input
             id="dueDate"
             type="date"
@@ -241,14 +236,13 @@ export default function TaskForm({
             aria-invalid={
               touched.dueDate && Boolean(errors.dueDate)
             }
-            aria-describedby="dueDate-error"
+            aria-describedby={
+              touched.dueDate && errors.dueDate
+                ? "dueDate-error"
+                : undefined
+            }
           />
-          {touched.dueDate && errors.dueDate && (
-            <p id="dueDate-error" role="alert">
-              {errors.dueDate}
-            </p>
-          )}
-        </div>
+        </FormField>
 
         {error && <p role="alert">{error}</p>}
 
