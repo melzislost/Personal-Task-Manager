@@ -1,12 +1,11 @@
-import {
-  NavLink,
-  Outlet,
-  useNavigate,
-} from "react-router-dom";
+import { useState } from "react";
+import {NavLink,Outlet,useNavigate,} from "react-router-dom";
 
 import { useAuthStore } from "../store/authStore";
 
 export default function MainLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const isAuthenticated = useAuthStore(
     (state) => state.isAuthenticated
   );
@@ -16,11 +15,16 @@ export default function MainLayout() {
 
   function handleLogout() {
     logout();
+    setMenuOpen(false);
     navigate("/login");
   }
 
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${menuOpen ? "menu-open" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-icon">✿</span>
@@ -33,6 +37,7 @@ export default function MainLayout() {
           <NavLink
             to="/tasks"
             end
+            onClick={closeMenu}
             className={({ isActive }) =>
               isActive ? "sidebar-link active" : "sidebar-link"
             }
@@ -43,6 +48,7 @@ export default function MainLayout() {
 
           <NavLink
             to="/tasks/new"
+            onClick={closeMenu}
             className={({ isActive }) =>
               isActive ? "sidebar-link active" : "sidebar-link"
             }
@@ -62,12 +68,30 @@ export default function MainLayout() {
               Log Out
             </button>
           )}
-
         </div>
       </aside>
 
+      {menuOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={closeMenu}
+        />
+      )}
+
       <div className="main-area">
         <header className="topbar">
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? "✕" : "☰"}
+          </button>
+
           <div>
             <p className="topbar-eyebrow">
               YOUR PERSONAL WORKSPACE

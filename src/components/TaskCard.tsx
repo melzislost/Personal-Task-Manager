@@ -8,30 +8,40 @@ interface TaskCardProps {
 
 export default function TaskCard({ task, onDelete }: TaskCardProps) {
   return (
-    <article>
+    <article className="task-card">
       <h2>
         <Link to={`/tasks/${task.id}`}>{task.title}</Link>
       </h2>
 
       <p>{task.description}</p>
 
-      <p>
-        Status: {task.status} | Priority: {task.priority} | Due: {task.dueDate}
-      </p>
+      <div className="task-badges">
+        <span className={`status-badge status-${task.status}`}>
+          {task.status.replace("-", " ")}
+        </span>
+
+        <span className={`priority-badge priority-${task.priority}`}>
+          {task.priority} priority
+        </span>
+      </div>
+
+      <p>Due: {task.dueDate}</p>
 
       <p>Category: {task.category}</p>
 
-      <Link to={`/tasks/${task.id}/edit`}>
-        Edit Task
-      </Link>
+      <div className="task-actions">
+        <Link to={`/tasks/${task.id}/edit`} className="edit-button">
+          Edit Task
+        </Link>
 
-      <button
-        type="button"
-        onClick={() => onDelete(task)}
-      >
-        Delete Task
-      </button>
+        <button
+          type="button"
+          className="delete-button"
+          onClick={() => onDelete(task)}
+        >
+          Delete Task
+        </button>
+      </div>
     </article>
   );
 }
-

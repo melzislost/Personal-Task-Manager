@@ -13,14 +13,16 @@ export default function FormField({
   error,
   children,
 }: FormFieldProps) {
+  const errorId = `${htmlFor}-error`;
+
   return (
-    <div className="form-field">
+    <div className="form-group">
       <label htmlFor={htmlFor}>{label}</label>
 
       {children}
 
       {error && (
-        <p className="field-error" role="alert">
+        <p id={errorId} className="field-error" role="alert">
           {error}
         </p>
       )}
