@@ -1,21 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Task } from "../types/task";
-import { getTasks } from "../services/taskService";
+import { getTasks, deleteTask } from "../services/taskService";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
 import TaskCard from "../components/TaskCard";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
+
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -29,9 +33,7 @@ export default function TasksPage() {
       .catch((err) => {
         if (!ignore) {
           setError(
-            err instanceof Error
-              ? err.message
-              : "Something went wrong."
+            err instanceof Error ? err.message : "Something went wrong."
           );
         }
       })
@@ -84,6 +86,26 @@ export default function TasksPage() {
     setSearchTerm("");
     setStatusFilter("all");
     setPriorityFilter("all");
+  }
+
+  async function handleConfirmDelete() {
+    if (!taskToDelete) return;
+
+    try {
+      await deleteTask(taskToDelete.id);
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== taskToDelete.id)
+      );
+
+      setTaskToDelete(null);
+      setDeleteError("");
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Could not delete task."
+      );
+      setTaskToDelete(null);
+    }
   }
 
   return (
@@ -169,21 +191,34 @@ export default function TasksPage() {
         <span>{filteredTasks.length} tasks</span>
       </div>
 
+      {deleteError && <p role="alert">{deleteError}</p>}
+
       {loading ? (
         <LoadingSpinner message="Loading tasks..." />
       ) : error ? (
-        <ErrorMessage
-          message={error}
-          onRetry={handleRetry}
-        />
+        <ErrorMessage message={error} onRetry={handleRetry} />
       ) : tasks.length === 0 ? (
         <EmptyState message="No tasks found." />
       ) : filteredTasks.length === 0 ? (
         <EmptyState message="No matching tasks found." />
       ) : (
         filteredTasks.map((task) => (
-          <TaskCard key={task.id} task={task} />
+          <TaskCard
+            key={task.id}
+            task={task}
+            onDelete={setTaskToDelete}
+          />
         ))
+      )}
+
+      {taskToDelete && (
+        <ConfirmDialog
+          title="Delete Task"
+          message={`Are you sure you want to delete "${taskToDelete.title}"?`}
+          confirmLabel="Delete"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setTaskToDelete(null)}
+        />
       )}
     </section>
   );
