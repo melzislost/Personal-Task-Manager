@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Task } from "../types/task";
-import { getTasks, deleteTask } from "../services/taskService";
+import {getTasks,deleteTask,updateTask,} from "../services/taskService";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
@@ -13,6 +13,7 @@ export default function TasksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState("");
+  const [updateError, setUpdateError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -20,6 +21,7 @@ export default function TasksPage() {
   const [priorityFilter, setPriorityFilter] = useState("all");
 
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -91,6 +93,34 @@ export default function TasksPage() {
     setSearchTerm("");
     setStatusFilter("all");
     setPriorityFilter("all");
+  }
+
+  async function handleMarkAsDone(task: Task) {
+    if (updatingTaskId) return;
+
+    setUpdatingTaskId(task.id);
+    setUpdateError("");
+
+    try {
+      const updatedTask = {
+        ...task,
+        status: "done" as const,
+      };
+
+      await updateTask(updatedTask);
+
+      setTasks((currentTasks) =>
+        currentTasks.map((currentTask) =>
+          currentTask.id === task.id ? updatedTask : currentTask
+        )
+      );
+    } catch (err) {
+      setUpdateError(
+        err instanceof Error ? err.message : "Could not update task."
+      );
+    } finally {
+      setUpdatingTaskId(null);
+    }
   }
 
   async function handleConfirmDelete() {
@@ -204,6 +234,7 @@ export default function TasksPage() {
       </div>
 
       {deleteError && <p role="alert">{deleteError}</p>}
+      {updateError && <p role="alert">{updateError}</p>}
 
       {loading ? (
         <LoadingSpinner message="Loading tasks..." />
@@ -214,13 +245,17 @@ export default function TasksPage() {
       ) : filteredTasks.length === 0 ? (
         <EmptyState message="No matching tasks found." />
       ) : (
-        filteredTasks.map((task) => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            onDelete={setTaskToDelete}
-          />
-        ))
+        <div className="task-list">
+          {filteredTasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              onDelete={setTaskToDelete}
+              onMarkAsDone={handleMarkAsDone}
+              isUpdating={updatingTaskId === task.id}
+            />
+          ))}
+        </div>
       )}
 
       {taskToDelete && (
