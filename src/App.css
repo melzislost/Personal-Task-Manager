@@ -144,15 +144,25 @@
 }
 
 .logout-button {
+  display: flex;
+  align-items: center;
   width: 100%;
-  color: var(--accent-hover);
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
+  padding: 13px 14px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .logout-button:hover {
-  color: #ffffff;
-  background: var(--accent-hover);
+  color: var(--accent-hover);
+  background: var(--accent-soft);
 }
 
 /* MAIN AREA AND TOPBAR */
@@ -372,7 +382,7 @@
 .task-filters button {
   height: 44px;
   padding: 0 15px;
-  color: var(--accent-hover);
+  color: #523781;
   background: var(--accent-soft);
   border: 1px solid var(--border);
   border-radius: 9px;
