@@ -1,27 +1,27 @@
 :root {
   font-family: "Inter", "Segoe UI", sans-serif;
 
-  /* Original Taskly colour palette */
-  --bg: #faf8fc;
+  /* Taskly - Soft Lavender Theme */
+  --bg: #f7f4fb;
   --surface: #ffffff;
-  --surface-soft: #f5f0fb;
+  --surface-soft: #f0eaf8;
 
   --text: #51485e;
   --text-strong: #30283d;
-  --text-muted: #62596f;
+  --text-muted: #766d81;
 
   --accent: #8060ba;
   --accent-hover: #68469f;
   --accent-soft: #eee7f8;
 
-  --sage: #dcece2;
-  --sage-text: #365d43;
+  --sage: #e5eee7;
+  --sage-text: #496653;
 
-  --rose: #f8e4e9;
-  --rose-text: #94475f;
+  --rose: #f5e8ed;
+  --rose-text: #92566b;
 
-  --border: #ded5e8;
-  --shadow: 0 8px 24px rgba(65, 45, 85, 0.06);
+  --border: #e4dceb;
+  --shadow: 0 6px 20px rgba(65, 45, 85, 0.055);
 
   color: var(--text);
   background: var(--bg);
@@ -95,32 +95,29 @@ textarea,
 select {
   color: var(--text-strong);
   background: var(--surface);
-  border: 1px solid #a79bb5;
+  border: 1px solid #d8cede;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #71687d;
+  color: #81778b;
   opacity: 1;
 }
 
-/* Visible keyboard focus */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid #8060ba;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* Text selection */
 ::selection {
   color: #ffffff;
-  background: #68469f;
+  background: var(--accent-hover);
 }
 
-/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
