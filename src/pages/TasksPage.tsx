@@ -64,6 +64,11 @@ export default function TasksPage() {
 
   const totalTasks = tasks.length;
 
+  const hasActiveFilters =
+    searchTerm.trim() !== "" ||
+    statusFilter !== "all" ||
+    priorityFilter !== "all";
+
   const todoTasks = tasks.filter(
     (task) => task.status === "todo"
   ).length;
@@ -115,6 +120,9 @@ export default function TasksPage() {
           <p className="dashboard-eyebrow">YOUR OVERVIEW</p>
           <h1>My Tasks</h1>
           <p>Stay organised and make every day productive.</p>
+          <p className="dashboard-saving-note">
+            Tasks are saved in this browser only.
+          </p>
         </div>
 
         <Link className="create-task-button" to="/tasks/new">
@@ -125,25 +133,25 @@ export default function TasksPage() {
       {!loading && !error && (
         <div className="summary-grid">
           <div className="summary-card">
-            <span className="summary-icon lavender">▦</span>
+            <span className="summary-icon lavender" aria-hidden="true">▦</span>
             <p>Total Tasks</p>
             <h2>{totalTasks}</h2>
           </div>
 
           <div className="summary-card">
-            <span className="summary-icon peach">◷</span>
+            <span className="summary-icon peach" aria-hidden="true">◷</span>
             <p>To Do</p>
             <h2>{todoTasks}</h2>
           </div>
 
           <div className="summary-card">
-            <span className="summary-icon blue">↗</span>
+            <span className="summary-icon blue" aria-hidden="true">↗</span>
             <p>In Progress</p>
             <h2>{inProgressTasks}</h2>
           </div>
 
           <div className="summary-card">
-            <span className="summary-icon sage">✓</span>
+            <span className="summary-icon sage" aria-hidden="true">✓</span>
             <p>Completed</p>
             <h2>{completedTasks}</h2>
           </div>
@@ -188,7 +196,11 @@ export default function TasksPage() {
 
       <div className="task-list-heading">
         <h2>All Tasks</h2>
-        <span>{filteredTasks.length} tasks</span>
+        <span>
+          {hasActiveFilters
+            ? `Showing ${filteredTasks.length} of ${totalTasks} tasks`
+            : `${totalTasks} tasks`}
+        </span>
       </div>
 
       {deleteError && <p role="alert">{deleteError}</p>}

@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import type { Task } from "../types/task";
 
@@ -7,6 +8,18 @@ interface TaskCardProps {
 }
 
 export default function TaskCard({ task, onDelete }: TaskCardProps) {
+  function formatDate(date: string) {
+    const [year, month, day] = date.split("-").map(Number);
+
+    const formattedDate = new Date(year, month - 1, day);
+
+    return formattedDate.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
   return (
     <article className="task-card">
       <h2>
@@ -25,7 +38,7 @@ export default function TaskCard({ task, onDelete }: TaskCardProps) {
         </span>
       </div>
 
-      <p>Due: {task.dueDate}</p>
+      <p>Due: {formatDate(task.dueDate)}</p>
 
       <p>Category: {task.category}</p>
 

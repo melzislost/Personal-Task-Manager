@@ -1,6 +1,5 @@
 import { useState } from "react";
-import {NavLink,Outlet,useNavigate,} from "react-router-dom";
-
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 
 export default function MainLayout() {
@@ -27,7 +26,7 @@ export default function MainLayout() {
     <div className={`app-shell ${menuOpen ? "menu-open" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-icon">✿</span>
+          <span className="brand-icon" aria-hidden="true">✿</span>
           <span>taskly</span>
         </div>
 
@@ -42,7 +41,7 @@ export default function MainLayout() {
               isActive ? "sidebar-link active" : "sidebar-link"
             }
           >
-            <span>▦</span>
+            <span aria-hidden="true">▦</span>
             Dashboard
           </NavLink>
 
@@ -53,7 +52,7 @@ export default function MainLayout() {
               isActive ? "sidebar-link active" : "sidebar-link"
             }
           >
-            <span>＋</span>
+            <span aria-hidden="true">＋</span>
             Create Task
           </NavLink>
         </nav>
@@ -89,7 +88,9 @@ export default function MainLayout() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {menuOpen ? "✕" : "☰"}
+            <span aria-hidden="true">
+              {menuOpen ? "✕" : "☰"}
+            </span>
           </button>
 
           <div>
@@ -99,9 +100,14 @@ export default function MainLayout() {
             <h2>Let's get things done.</h2>
           </div>
 
-          <span className="topbar-icon" aria-hidden="true">
-            ✿
-          </span>
+          {isAuthenticated && (
+            <div className="topbar-user">
+              <span className="topbar-user-icon" aria-hidden="true">
+                M
+              </span>
+              <span>Demo user</span>
+            </div>
+          )}
         </header>
 
         <main className="page-content">
