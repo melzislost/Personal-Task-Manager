@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Task } from "../types/task";
-import {getTasks,deleteTask,updateTask,} from "../services/taskService";
+import {
+  getTasks,
+  deleteTask,
+  updateTask,
+} from "../services/taskService";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
@@ -14,6 +18,7 @@ export default function TasksPage() {
   const [error, setError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [updateError, setUpdateError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,6 +27,25 @@ export default function TasksPage() {
 
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Display feedback received after creating or editing a task.
+  useEffect(() => {
+    const navigationState = location.state as {
+      feedbackMessage?: string;
+    } | null;
+
+    if (navigationState?.feedbackMessage) {
+      setSuccessMessage(navigationState.feedbackMessage);
+
+      navigate(location.pathname, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   useEffect(() => {
     let ignore = false;
@@ -96,10 +120,11 @@ export default function TasksPage() {
   }
 
   async function handleMarkAsDone(task: Task) {
-    if (updatingTaskId) return;
+    if (updatingTaskId !== null) return;
 
     setUpdatingTaskId(task.id);
     setUpdateError("");
+    setSuccessMessage("");
 
     try {
       const updatedTask = {
@@ -114,6 +139,8 @@ export default function TasksPage() {
           currentTask.id === task.id ? updatedTask : currentTask
         )
       );
+
+      setSuccessMessage("Task marked as done.");
     } catch (err) {
       setUpdateError(
         err instanceof Error ? err.message : "Could not update task."
@@ -133,6 +160,7 @@ export default function TasksPage() {
         currentTasks.filter((task) => task.id !== taskToDelete.id)
       );
 
+      setSuccessMessage("Task deleted successfully.");
       setTaskToDelete(null);
       setDeleteError("");
     } catch (err) {
@@ -162,29 +190,49 @@ export default function TasksPage() {
 
       {!loading && !error && (
         <div className="summary-grid">
-          <div className="summary-card">
+          <button
+            type="button"
+            className={`summary-card ${statusFilter === "all" ? "summary-card-active" : ""}`}
+            onClick={() => setStatusFilter("all")}
+            aria-pressed={statusFilter === "all"}
+          >
             <span className="summary-icon lavender" aria-hidden="true">▦</span>
-            <p>Total Tasks</p>
-            <h2>{totalTasks}</h2>
-          </div>
+            <span className="summary-label">Total Tasks</span>
+            <span className="summary-number">{totalTasks}</span>
+          </button>
 
-          <div className="summary-card">
+          <button
+            type="button"
+            className={`summary-card ${statusFilter === "todo" ? "summary-card-active" : ""}`}
+            onClick={() => setStatusFilter("todo")}
+            aria-pressed={statusFilter === "todo"}
+          >
             <span className="summary-icon peach" aria-hidden="true">◷</span>
-            <p>To Do</p>
-            <h2>{todoTasks}</h2>
-          </div>
+            <span className="summary-label">To Do</span>
+            <span className="summary-number">{todoTasks}</span>
+          </button>
 
-          <div className="summary-card">
+          <button
+            type="button"
+            className={`summary-card ${statusFilter === "in-progress" ? "summary-card-active" : ""}`}
+            onClick={() => setStatusFilter("in-progress")}
+            aria-pressed={statusFilter === "in-progress"}
+          >
             <span className="summary-icon blue" aria-hidden="true">↗</span>
-            <p>In Progress</p>
-            <h2>{inProgressTasks}</h2>
-          </div>
+            <span className="summary-label">In Progress</span>
+            <span className="summary-number">{inProgressTasks}</span>
+          </button>
 
-          <div className="summary-card">
+          <button
+            type="button"
+            className={`summary-card ${statusFilter === "done" ? "summary-card-active" : ""}`}
+            onClick={() => setStatusFilter("done")}
+            aria-pressed={statusFilter === "done"}
+          >
             <span className="summary-icon sage" aria-hidden="true">✓</span>
-            <p>Completed</p>
-            <h2>{completedTasks}</h2>
-          </div>
+            <span className="summary-label">Completed</span>
+            <span className="summary-number">{completedTasks}</span>
+          </button>
         </div>
       )}
 
@@ -225,13 +273,27 @@ export default function TasksPage() {
       </div>
 
       <div className="task-list-heading">
-        <h2>All Tasks</h2>
+        <h2>
+          {statusFilter === "todo"
+            ? "To Do Tasks"
+            : statusFilter === "in-progress"
+              ? "In Progress Tasks"
+              : statusFilter === "done"
+                ? "Completed Tasks"
+                : "All Tasks"}
+        </h2>
         <span>
           {hasActiveFilters
             ? `Showing ${filteredTasks.length} of ${totalTasks} tasks`
             : `${totalTasks} tasks`}
         </span>
       </div>
+
+      {successMessage && (
+        <p className="success-message" role="status" aria-live="polite">
+          {successMessage}
+        </p>
+      )}
 
       {deleteError && <p role="alert">{deleteError}</p>}
       {updateError && <p role="alert">{updateError}</p>}

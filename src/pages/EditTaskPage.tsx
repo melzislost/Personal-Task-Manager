@@ -60,7 +60,11 @@ export default function EditTaskPage() {
       ...values,
     });
 
-    navigate("/tasks");
+    navigate("/tasks", {
+      state: {
+        feedbackMessage: "Task updated successfully.",
+      },
+    });
   }
 
   if (loading) {

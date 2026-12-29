@@ -14,7 +14,12 @@ export default function NewTaskPage() {
     values: Parameters<typeof createTask>[0]
   ) {
     await createTask(values);
-    navigate("/tasks");
+
+    navigate("/tasks", {
+      state: {
+        feedbackMessage: "Task created successfully.",
+      },
+    });
   }
 
   return (
