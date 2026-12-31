@@ -27,7 +27,7 @@ export default function MainLayout() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-icon" aria-hidden="true">✿</span>
-          <span>taskly</span>
+          <span>Taskly</span>
         </div>
 
         <p className="sidebar-label">MENU</p>
@@ -57,6 +57,24 @@ export default function MainLayout() {
           </NavLink>
         </nav>
 
+        <div className="sidebar-focus">
+          <div className="focus-icon" aria-hidden="true">✧</div>
+
+          <p className="focus-label">DAILY FOCUS</p>
+
+          <h3>Make today count.</h3>
+
+          <p className="focus-description">
+            Small steps every day lead to big achievements.
+          </p>
+
+          <div className="focus-decoration" aria-hidden="true">
+            <span>✿</span>
+            <span>✧</span>
+            <span>♡</span>
+          </div>
+        </div>
+
         <div className="sidebar-bottom">
           {isAuthenticated && (
             <button
@@ -64,6 +82,7 @@ export default function MainLayout() {
               className="logout-button"
               onClick={handleLogout}
             >
+              <span aria-hidden="true"></span>
               Log Out
             </button>
           )}
